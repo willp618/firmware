@@ -23,13 +23,10 @@ uint32_t getPositionPrecisionForChannel(uint8_t channelIndex)
     const meshtastic_Channel &ch = channels.getByIndex(channelIndex);
     if (ch.role == meshtastic_Channel_Role_DISABLED)
         return 0;
-    uint32_t precision = getPositionPrecisionForChannel(ch);
 
-    // Never send a precise position on a publicly-decryptable channel (key check is gated on > ceiling).
-    if (precision > MAX_POSITION_PRECISION_PUBLIC_KEY && channels.usesPublicKey(channelIndex)) {
-        precision = MAX_POSITION_PRECISION_PUBLIC_KEY;
-    }
-    return precision;
+    // Honor the configured precision on every enabled, non-event channel,
+    // including publicly-decryptable channels such as the default LongFast.
+    return getPositionPrecisionForChannel(ch);
 }
 
 bool findPositionChannel(uint8_t &channelIndex)
